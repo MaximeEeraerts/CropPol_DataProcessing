@@ -1,4 +1,6 @@
 # I always load all the packages I ever used
+# IB: I think is better to load only packages used in this script. Both for efficiency,
+# and to avoid conflicts among packages, which are rare, but happen.
 library(plyr); library(abind); library(permute); library(lme4); 
 library(R2WinBUGS); library(coda);library(vegan); library(arm); 
 library(lattice); library(sciplot); library(reshape); library(cluster);
@@ -17,11 +19,17 @@ library(fuzzyjoin) # More information: https://www.statology.org/fuzzy-matching-
 library(data.table)
 library(stringdist)
 
-
+#used libs
+library(readxl)
+library(tidyverse)
+library(plyr)
+library(fuzzyjoin) 
+library(data.table)
+library(stringdist)
 
 ## Set wd ----
 setwd("/Users/32495/Dropbox/Werk/2025_A4P_FunDiv/2026_Marija")
-
+#IB: If working within a project, there is no need to setwd
 
 
 ## Import data ----
@@ -50,7 +58,7 @@ str(data1)
 # Initially I also wanted to include taking the averages for other numericals
 # such as flower, area and time sampled. But this messed up the resulting data,
 # probably due to high numbers of NAs
-data1 <- data1 %>%  
+data1 <- data1 %>%   #In general, not overwritting data1 would be safer, but if original data1 will never be used again is ok.
   select(study_id , site_id, sampling_method, pollinator, 
          identified_to, guild, abundance) %>% 
   group_by(study_id , site_id, sampling_method, pollinator, identified_to, guild) %>% 
@@ -58,6 +66,8 @@ data1 <- data1 %>%
 
 
 ### Remove visitation rate data, which are abundance data that are non-integers
+#IB: I think for Marija is interested in occurrences, so visiation rates can be turn into 1?
+#In any case, for us, it would be ok to keep it, right?
 sort(unique(data1$study_id))
 data1 <- data1 %>%
   group_by(study_id) %>%
@@ -85,7 +95,7 @@ data1$sampling_method[data1$sampling_method == "Blue pan trap"] <- "vane trap"
 sort(unique(data1$sampling_method))
 # remove data sampled with pitfall traps
 data1 = subset(data1, data1$sampling_method != "pitfall")
-
+#IB: Note to self, maybe is worth homogenizing this column for 2.0
 
 ### Only retain wild bees and hoverflies
 data1_desired_guilds = subset(
@@ -95,6 +105,7 @@ data1_desired_guilds = subset(
 ### Retain only specimens with species ID
 # Check labeling of "identified_to" 
 sort(unique(data1_desired_guilds$identified_to))
+#IB: Note to self: This column can be homogenized too.
 # # Retain resolution species ID
 # data1_desired_speciesID = subset(
 #   data1_desired_guilds, !(identified_to %in% c("family","Family","gener", "genera",
@@ -177,6 +188,11 @@ CropPol_all$pollinator2 <- CropPol_all$pollinator |>
   gsub("\\s*\\([^)]*\\)", "", x = _) |>            # remove anything in brackets (subgenus/authors)
   trimws()
 sort(unique(CropPol_all$pollinator2))
+
+#IB: some weird things still there:
+#"Xylocopa N grisescens" 
+#"Xylocopa nr latipes"
+
 # Remove genus ID specimens that are wrongly classified as species ID
 # these are specimens ending with spp, spec or cf
 CropPol_all <- CropPol_all |>
@@ -245,7 +261,8 @@ CropPol_match <- stringdist_join(CropPol_all, pollinator_dico,
   by = c("pollinator2" = "TAXON_DICO"),
   mode = "left",
   method = "jw",
-  max_dist = 0.15,                # Sentil et al. put 99?
+  max_dist = 0.15,                # Sentil et al. put 99? 
+  #There might be some issues such as two valid species that are very close in spelling, so worth checking manually
   distance_col = "dist"
 )
 # Retain only the best match per species/row
@@ -253,6 +270,9 @@ CropPol_best_match <- CropPol_match %>%
   group_by(row_id) %>%
   slice_min(dist, n = 1, with_ties = FALSE) %>%
   ungroup()
+
+#IB: Would be good to re-name columns so are very intuitive.
+#e.g. original_name, proposed_name, final_name?
 
 
 ### Write to local file
