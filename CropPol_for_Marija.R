@@ -1,6 +1,7 @@
 # I always load all the packages I ever used
 # IB: I think is better to load only packages used in this script. Both for efficiency,
 # and to avoid conflicts among packages, which are rare, but happen.
+# ME: correct, I'll make work of it. Probably also keeps a fresher mind which functions belong to which pacakge :)
 library(plyr); library(abind); library(permute); library(lme4); 
 library(R2WinBUGS); library(coda);library(vegan); library(arm); 
 library(lattice); library(sciplot); library(reshape); library(cluster);
@@ -68,6 +69,7 @@ data1 <- data1 %>%   #In general, not overwritting data1 would be safer, but if 
 ### Remove visitation rate data, which are abundance data that are non-integers
 #IB: I think for Marija is interested in occurrences, so visiation rates can be turn into 1?
 #In any case, for us, it would be ok to keep it, right?
+# ME: she said to exclude this type of data. I agree with you that we can keep them, and round them to integers
 sort(unique(data1$study_id))
 data1 <- data1 %>%
   group_by(study_id) %>%
@@ -96,7 +98,8 @@ sort(unique(data1$sampling_method))
 # remove data sampled with pitfall traps
 data1 = subset(data1, data1$sampling_method != "pitfall")
 #IB: Note to self, maybe is worth homogenizing this column for 2.0
-
+#ME: yes, it gets kind of messy, for our EU data we have +40 names of sampling methods
+#ME: check,I'll do this for our data already.
 ### Only retain wild bees and hoverflies
 data1_desired_guilds = subset(
   data1, (guild %in% c("bumblebees", "other_wild_bees","syrphids")))
@@ -106,6 +109,7 @@ data1_desired_guilds = subset(
 # Check labeling of "identified_to" 
 sort(unique(data1_desired_guilds$identified_to))
 #IB: Note to self: This column can be homogenized too.
+#ME: check,I'll do this for our data already.
 # # Retain resolution species ID
 # data1_desired_speciesID = subset(
 #   data1_desired_guilds, !(identified_to %in% c("family","Family","gener", "genera",
@@ -273,6 +277,9 @@ CropPol_best_match <- CropPol_match %>%
 
 #IB: Would be good to re-name columns so are very intuitive.
 #e.g. original_name, proposed_name, final_name?
+CropPol_best_match <- CropPol_best_match %>%
+  rename(original_name = pollinator)%>%
+  rename(proposed_name = pollinator2)
 
 
 ### Write to local file
