@@ -215,7 +215,7 @@ CropPol_all <- CropPol_all %>%
   left_join(
     data2 %>%
       select(study_id,site_id,crop,country, 
-        latitude,longitude,sampling_start_month,sampling_year),
+        latitude,longitude,sampling_start_month,sampling_year,Credit),
     by = c("study_id", "site_id"))
 
 
@@ -279,7 +279,7 @@ CropPol_best_match <- CropPol_match %>%
 #e.g. original_name, proposed_name, final_name?
 CropPol_best_match <- CropPol_best_match %>%
   rename(original_name = pollinator)%>%
-  rename(proposed_name = pollinator2)
+  rename(proposed_name = TAXON_DICO)
 
 
 ### Write to local file
